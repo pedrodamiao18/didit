@@ -1,0 +1,24 @@
+services:
+  ledger:
+    build:
+      context: .
+      dockerfile: ledger/Dockerfile
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./ledger/data:/app/data:Z
+      - ./certs/ledger:/app/certs:ro,Z
+
+  tsa:
+    build:
+      context: .
+      dockerfile: src/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - LEDGER_URL=https://ledger:8443
+    volumes:
+      - ./certs/tsa:/app/certs:ro      # chave do TSA montada, não copiada para a imagem
+      - ./certs/ledger/ledger.crt:/app/trust/ledger.crt:ro
+    depends_on:
+      - ledger
