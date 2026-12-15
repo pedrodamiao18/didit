@@ -7,7 +7,7 @@ services:
       - "8443:8443"
     volumes:
       - ./ledger/data:/app/data:Z
-      - ./certs/ledger:/app/certs:ro,Z
+      - ./ledger/certs:/app/certs:ro,Z
 
   tsa:
     build:
@@ -18,7 +18,7 @@ services:
     environment:
       - LEDGER_URL=https://ledger:8443
     volumes:
-      - ./certs/tsa:/app/certs:ro      # chave do TSA montada, não copiada para a imagem
-      - ./certs/ledger/ledger.crt:/app/trust/ledger.crt:ro
+      - ./certs/tsa:/app/certs:ro      
+      - ./ledger/certs/ledger.crt:/app/trust/ledger.crt:ro,Z
     depends_on:
       - ledger

@@ -1,0 +1,13 @@
+# Segredos e dados locais: montados por volume no docker-compose, nunca copiados para a imagem
+ledger/certs/
+ledger/data/
+certs/
+*.pem
+*.key
+*.db
+
+# Ficheiros de desenvolvimento
+.git/
+.venv/
+**/__pycache__/
+*.py[cod]

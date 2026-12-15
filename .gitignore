@@ -227,3 +227,7 @@ __marimo__/
 *.pem
 
 ledger.db
+
+# Ledger: certificados e base de dados locais
+ledger/certs/
+ledger/data/

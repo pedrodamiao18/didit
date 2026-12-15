@@ -1,11 +1,14 @@
 import sqlite3
+from pathlib import Path
 
-DB = "ledger.db"
+DATA_DIR = Path(__file__).resolve().parent / "data"
+DB = DATA_DIR / "ledger.db"
 
 def get_con():
     return sqlite3.connect(DB)
 
 def init_db():
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
     with get_con() as con:
         con.execute("""
             CREATE TABLE IF NOT EXISTS dids (
