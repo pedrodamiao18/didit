@@ -1,8 +1,8 @@
 # didit
 
-## Instalação
+## Instalation
 
-1. **Criar e ativar o ambiente virtual:**
+1. **Create and activate virtual environment:**
 
    * **Linux:**
      ```bash
@@ -10,6 +10,22 @@
      source .venv/bin/activate
      ```
 
-2. **Instalar as dependências:**
+2. **Install dependencies:**
    ```bash
    pip install -r requirements.txt
+   ```
+
+## Building and running:
+
+### Using docker containers: 
+```bash
+docker compose up --build
+```
+
+### Using normal venv with [Instalation](#Instalation): 
+
+```bash
+python3 ledger/app.py 
+
+python3 src/tsa.py
+```
