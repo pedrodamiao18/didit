@@ -9,7 +9,7 @@ from pathlib import Path
 import os
 
 HASHES = {"sha256": hashes.SHA256, "sha512": hashes.SHA512}
-LEDGER_URL = os.environ.get("LEDGER_URL", "https://ledger:8443/")
+LEDGER_URL = os.environ.get("LEDGER_URL", "https://localhost:8443/")
 OID_POLICY = "1.3.6.1.4.1.32473.1"
 OID_EXT = "1.3.6.1.4.1.32473.1.1"
 LEDGER_CERT = os.environ.get(
@@ -218,6 +218,7 @@ def sign_token(token, alg):
 @app.post("/sign")
 def tsa():
     try:
+        # print(request.get_data().native)
         req, msg_imprint, alg, digest = parse_raw_request(request.get_data())
 
         date = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S.%fZ")
