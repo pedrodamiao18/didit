@@ -6,12 +6,16 @@ from datetime import datetime, timezone
 import requests
 import secrets
 from pathlib import Path
+import os
 
 HASHES = {"sha256": hashes.SHA256, "sha512": hashes.SHA512}
-LEDGER_URL = "https://localhost:8443/"
+LEDGER_URL = os.environ.get("LEDGER_URL", "https://ledger:8443/")
 OID_POLICY = "1.3.6.1.4.1.32473.1"
 OID_EXT = "1.3.6.1.4.1.32473.1.1"
-LEDGER_CERT = Path(__file__).resolve().parents[1] / "ledger" / "certs" / "ledger.crt"
+LEDGER_CERT = os.environ.get(
+    "LEDGER_CERT",
+    Path(__file__).resolve().parents[1] / "ledger" / "certs" / "ledger.crt",
+)
 CERT_PATH = Path(__file__).resolve().parents[0] / "certs" / "tsa.crt"
 KEY_PATH = Path(__file__).resolve().parents[0] / "certs" / "tsa.key"
 
@@ -72,7 +76,7 @@ def register_did(digest, date):
 
     try:
         r = requests.post(
-            f"{LEDGER_URL}dids",
+            f"{LEDGER_URL.rstrip('/')}/dids",
             json=payload,
             verify=str(LEDGER_CERT),
             timeout=10,

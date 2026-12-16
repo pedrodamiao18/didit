@@ -16,9 +16,10 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - LEDGER_URL=https://ledger:8443
+      - LEDGER_URL=https://ledger:8443/
+      - LEDGER_CERT=/app/trust/ledger.crt
     volumes:
-      - ./certs/tsa:/app/certs:ro      
+      - ./src/certs:/app/certs:ro
       - ./ledger/certs/ledger.crt:/app/trust/ledger.crt:ro,Z
     depends_on:
       - ledger
