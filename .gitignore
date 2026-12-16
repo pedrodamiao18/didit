@@ -229,5 +229,6 @@ __marimo__/
 ledger.db
 
 # Ledger: certificados e base de dados locais
-ledger/certs/
 ledger/data/
+*.crt 
+*.key
