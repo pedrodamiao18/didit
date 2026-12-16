@@ -232,3 +232,5 @@ ledger.db
 ledger/data/
 *.crt 
 *.key
+*.out
+*.sig

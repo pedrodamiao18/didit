@@ -23,3 +23,16 @@ services:
       - ./ledger/certs/ledger.crt:/app/trust/ledger.crt:ro,Z
     depends_on:
       - ledger
+
+  main:
+    build:
+      context: .
+      dockerfile: src/Dockerfile
+    command: ["python", "main.py"]
+    environment:
+      - TSA_URL=http://tsa:8000/sign
+    volumes:
+      - ./input.txt:/app/input.txt:ro,Z
+    depends_on:
+      - tsa
+    profiles: ["main"]

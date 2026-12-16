@@ -20,6 +20,7 @@
 ### Using docker containers: 
 ```bash
 docker compose up --build
+docker compose run --rm main
 ```
 
 ### Using normal venv with [Instalation](#Instalation): 
@@ -28,4 +29,6 @@ docker compose up --build
 python3 ledger/app.py 
 
 python3 src/tsa.py
+
+python3 src/main.py
 ```
