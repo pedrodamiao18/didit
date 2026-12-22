@@ -59,12 +59,15 @@ def parse_raw_request(raw):
         if req["req_policy"].native != OID_POLICY:
             raise error("unacceptedPolicy", 404)
     # cert_req = req["cert_req"]
-    # ext = req["extensions"]
 
-    return req, msg_imprint, alg, digest
+    for ext in req["extensions"]:
+        if ext["extn_id"].dotted == OID_EXT:
+            did_method = core.UTF8String.load(ext["extn_value"].native).native
+
+    return req, msg_imprint, alg, digest, did_method
 
 
-def register_did(digest, date):
+def register_did(digest, date, did_method):
 
     payload = {
         # "id": "did:project_ledger:1",
@@ -72,6 +75,7 @@ def register_did(digest, date):
         "tsa": CERT.subject.native["common_name"],
         "documentHash": digest,
         "signatureDate": date,
+        "did_method": did_method,
     }
 
     try:
@@ -219,12 +223,14 @@ def sign_token(token, alg):
 def tsa():
     try:
         # print(request.get_data().native)
-        req, msg_imprint, alg, digest = parse_raw_request(request.get_data())
+        req, msg_imprint, alg, digest, did_method = parse_raw_request(
+            request.get_data()
+        )
 
         date = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S.%fZ")
         # print(date)
         print(alg)
-        did = register_did(digest=digest.hex(), date=date)
+        did = register_did(digest=digest.hex(), date=date, did_method=did_method)
         # print(did)
         token1 = token(req=req, msg_imprint=msg_imprint, date=date, did=did)
         # print(tsp.TSTInfo.load(token1.dump()).native)

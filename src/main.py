@@ -10,6 +10,7 @@ HASHES = {"sha256": hashes.SHA256, "sha512": hashes.SHA512}
 TSA_URL = os.environ.get("TSA_URL", "http://localhost:8000/sign")
 PATH = Path(__file__).resolve().parents[0]
 OID_EXT = "1.3.6.1.4.1.32473.1.1"
+METHOD = "project_ledger"
 
 
 def read_file(file):
@@ -79,15 +80,15 @@ def request(sig=f"{PATH}/signature.sig", alg="sha256"):
             },
             "nonce": nonce,
             "cert_req": True,
-            # "extensions": tsp.Extensions(
-            #     [
-            #         {
-            #             "extn_id": OID_EXT,
-            #             "critical": False,
-            #             "extn_value": core.UTF8String(did).dump(),
-            #         }
-            #     ]
-            # ),
+            "extensions": tsp.Extensions(
+                [
+                    {
+                        "extn_id": OID_EXT,
+                        "critical": False,
+                        "extn_value": core.UTF8String(METHOD).dump(),
+                    }
+                ]
+            ),
         }
     )
 

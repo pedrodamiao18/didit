@@ -30,6 +30,8 @@ def index():
 @app.post("/dids")
 def register():
     doc = request.get_json(silent=True)
+    _key, val = doc.popitem()
+
     if not doc or any(k not in doc for k in DOC_FIELDS):
         abort(400)
 
@@ -38,7 +40,7 @@ def register():
         last = db.last_block(con)
         row = {
             "idx": last[0] + 1 if last else 0,
-            "id": f"did:{METHOD}:{ident}",
+            "id": f"did:{val}:{ident}",
             **{k: doc[k] for k in DOC_FIELDS},
             "registeredAt": datetime.now(timezone.utc).isoformat(),
             "prevHash": last[1] if last else "0" * 64,
@@ -54,14 +56,23 @@ def resolve(ident):
     row = db.get(f"did:{METHOD}:{ident}")
     if not row:
         abort(404)
-    return jsonify({
-        "didDocument": {k: row[k] for k in ("id", *DOC_FIELDS)},
-        "registeredAt": row["registeredAt"],
-        "block": {"index": row["idx"], "prevHash": row["prevHash"], "hash": row["hash"]},
-    })
+    return jsonify(
+        {
+            "didDocument": {k: row[k] for k in ("id", *DOC_FIELDS)},
+            "registeredAt": row["registeredAt"],
+            "block": {
+                "index": row["idx"],
+                "prevHash": row["prevHash"],
+                "hash": row["hash"],
+            },
+        }
+    )
 
 
 if __name__ == "__main__":
     db.init_db()
-    app.run(host="::", port=8443,
-            ssl_context=(CERT_DIR / "ledger.crt", CERT_DIR / "ledger.key"))
+    app.run(
+        host="::",
+        port=8443,
+        ssl_context=(CERT_DIR / "ledger.crt", CERT_DIR / "ledger.key"),
+    )
