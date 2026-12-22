@@ -27,7 +27,7 @@ def store(pk, sig):
         format=serialization.PublicFormat.SubjectPublicKeyInfo,
     )
 
-    with open(f"{PATH}/pk.key", "wb") as f:
+    with open(f"{PATH}/public_key.pem", "wb") as f:
         f.write(public_key_bytes)
     with open(f"{PATH}/signature.sig", "wb") as f:
         f.write(sig)
@@ -120,10 +120,10 @@ def send_requst():
     for ext in tst["extensions"] or []:
         if ext["extn_id"].dotted == OID_EXT:
             did = core.UTF8String.load(ext["extn_value"].native).native
-    if did is None:
-        raise RuntimeError("no did")
+    if did is None or did.split(":")[1] != METHOD:
+        raise RuntimeError("wrong didi")
 
-    with open(f"{PATH}/token.out", "wb") as f:
+    with open(f"{PATH}/token.der", "wb") as f:
         f.write(r.content)
 
     return did
