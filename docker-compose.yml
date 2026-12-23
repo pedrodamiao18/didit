@@ -32,7 +32,7 @@ services:
     environment:
       - TSA_URL=http://tsa:8000/sign
     volumes:
-      - ./input.txt:/app/input.txt:ro,Z
+      - ./src/input.txt:/app/input.txt:ro,Z
     depends_on:
       - tsa
     profiles: ["main"]
