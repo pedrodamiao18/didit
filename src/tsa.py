@@ -60,6 +60,7 @@ def parse_raw_request(raw):
             raise error("unacceptedPolicy", 404)
     # cert_req = req["cert_req"]
 
+    did_method = "project_ledger"
     for ext in req["extensions"]:
         if ext["extn_id"].dotted == OID_EXT:
             did_method = core.UTF8String.load(ext["extn_value"].native).native

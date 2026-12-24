@@ -30,17 +30,16 @@ def index():
 @app.post("/dids")
 def register():
     doc = request.get_json(silent=True)
-    _key, val = doc.popitem()
-
-    if not doc or any(k not in doc for k in DOC_FIELDS):
+    if not isinstance(doc, dict) or any(k not in doc for k in DOC_FIELDS):
         abort(400)
 
+    method = doc.get("did_method", METHOD)
     ident = uuid.uuid4().hex
     with lock, db.get_con() as con:
         last = db.last_block(con)
         row = {
             "idx": last[0] + 1 if last else 0,
-            "id": f"did:{val}:{ident}",
+            "id": f"did:{method}:{ident}",
             **{k: doc[k] for k in DOC_FIELDS},
             "registeredAt": datetime.now(timezone.utc).isoformat(),
             "prevHash": last[1] if last else "0" * 64,
