@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
     python tests/validate.py
     ou
