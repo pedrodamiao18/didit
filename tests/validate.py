@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-    python validate.py
+    python tests/validate.py
     ou
-    python validate.py src/input.txt src/signature.sig src/pk.key src/token.der src/certs/tsa.crt ledger/certs/ledger.crt
+    python tests/validate.py src/input.txt src/signature.sig src/pk.key src/token.der src/certs/tsa.crt ledger/certs/ledger.crt
 """
 
 
@@ -36,7 +36,7 @@ def check(name, cond, fatal=True):
 
 
 def finish():
-    print("\nRESULTADO:", "VÁLIDO" if ok_all else "INVÁLIDO")
+    print("\nVERIFICATION:", "OK" if ok_all else "FAILED")
     sys.exit(0 if ok_all else 1)
 
 

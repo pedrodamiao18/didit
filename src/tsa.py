@@ -8,6 +8,11 @@ import secrets
 from pathlib import Path
 import os
 
+tsp.TimeStampResp._fields = [
+    ('status', tsp.PKIStatusInfo),
+    ('time_stamp_token', cms.ContentInfo, {'optional': True}),
+]
+
 HASHES = {"sha256": hashes.SHA256, "sha512": hashes.SHA512}
 LEDGER_URL = os.environ.get("LEDGER_URL", "https://localhost:8443/")
 OID_POLICY = "1.3.6.1.4.1.32473.1"
@@ -240,11 +245,20 @@ def tsa():
         sig = sign_token(token=token1, alg=alg)
 
     except error as e:
-        err = tsp.TimeStampResp({"status": "rejection", "status_string": e})
+
+        err = tsp.TimeStampResp(
+            {
+                "status": {
+                    "status": "rejection",
+                    "status_string": e.msg,
+                    "fail_info": {"tsa token generation failed"},
+                },
+            }
+        )
         return Response(
             err.dump(),
             content_type="application/timestamp-reply",
-            status=e.code,
+            status=200,
         )
 
     res = tsp.TimeStampResp(
