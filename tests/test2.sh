@@ -89,7 +89,7 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM
 
 
-
+# 0. Check required files, certificates
 section "0. Prerequisites"
 
 for f in "$INPUT" "$LEDGER_CERT" "$TSA_CERT" "$LEDGER_APP" "$TSA_APP" "$MAIN_APP" "$VALIDATE"; do
@@ -126,7 +126,7 @@ fi
 
 
 
-
+# 1. Start the Ledger and TSA services
 section "1. Starting services"
 
 python3 "$LEDGER_APP" >"$DIR/ledger.log" 2>&1 &
@@ -172,7 +172,7 @@ fi
 
 
 
-
+# 2. Test RFC 3161 timestamp generation using SHA-256
 section "2. TSA request using SHA-256"
 
 openssl ts -query -data "$INPUT" -sha256 -cert -out "$DIR/req.tsq"
@@ -195,7 +195,7 @@ grep -qE "Hash Algorithm: sha256" "$DIR/resp.txt" && ok "SHA-256 message imprint
 
 
 
-
+# 3. Verify the timestamp token, document imprint and original request
 section "3. Timestamp token verification"
 
 check "OpenSSL verifies timestamp token and document" openssl ts -verify -data "$INPUT" -in "$DIR/resp.tsr" -CAfile "$TSA_CERT"
@@ -205,7 +205,7 @@ check "OpenSSL verifies original request (nonce and imprint)" openssl ts -verify
 
 
 
-
+# 4. Test RFC 3161 timestamp generation using SHA-512
 section "4. TSA request using SHA-512"
 
 openssl ts -query -data "$INPUT" -sha512 -cert -out "$DIR/req512.tsq"
@@ -222,7 +222,7 @@ fi
 
 
 
-
+# 5. Execute the complete signing and validation workflow
 section "5. Real workflow: signing and validation"
 
 APPDIR=$(dirname "$MAIN_APP")
@@ -257,7 +257,7 @@ fi
 
 
 
-
+# 6. Ensure that document and timestamp tampering are detected
 section "6. Negative tests"
 
 
@@ -278,7 +278,7 @@ PY
 check_fail "OpenSSL detects timestamp token tampering" openssl ts -verify -data "$INPUT" -in "$DIR/bad.tsr" -CAfile "$TSA_CERT"
 
 
-
+# 7. Ensure that the TSA handles Ledger unavailability
 section "7. Ledger unavailable"
 
 stop_proc "$LEDGER_PID"
